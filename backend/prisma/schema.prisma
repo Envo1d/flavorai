@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String  @id @default(cuid())
+  email     String  @unique
+  password  String
+  username  String
+  avatarUrl String? @map("avatar_url")
+
+  recipes Recipe[] @relation("UserRecipes")
+  ratings Rating[]
+  notes   Note[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Recipe {
+  id          String  @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String? @map("image_url")
+  cuisine     String?
+  prepTimeMin Int?    @map("preparation_min_time")
+  servings    Int?
+
+  ingredients Ingredient[]
+  steps       Step[]
+  ratings     Rating[]
+  notes       Note[]
+
+  authorId String @map("author_id")
+  author   User   @relation("UserRecipes", fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("recipes")
+}
+
+model Ingredient {
+  id       String  @id @default(cuid())
+  name     String
+  quantity String?
+
+  recipeId String @map("recipe_id")
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("ingredients")
+}
+
+model Step {
+  id    String @id @default(cuid())
+  order Int
+  text  String
+
+  recipeId String @map("recipe_id")
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("steps")
+}
+
+model Rating {
+  id    String @id @default(cuid())
+  value Int
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id])
+
+  recipeId String @map("recipe_id")
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, recipeId])
+  @@map("ratings")
+}
+
+model Note {
+  id      String @id @default(cuid())
+  content String
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id])
+
+  recipeId String @map("recipe_id")
+  recipe   Recipe @relation(fields: [recipeId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, recipeId])
+  @@map("notes")
+}

@@ -12,10 +12,11 @@ $ npm ci
 
 #### Before starting, make sure that you have correctly configured .env files!
 
-Specify the port and Database URL for the server:
+Specify the port, Database URL and JWT_SECRET for the server:
 ```sh
 PORT=7000
 DATABASE_URL="postgresql://postgres:admin@localhost:5433/quiz?schema=public"
+JWT_SECRET="asjdnaksjdnkajdfnlasdkgjnerfg"
 ```
 
 For the client, specify the server URL:
